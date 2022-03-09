@@ -52,9 +52,7 @@ class Music(commands.Cog, name="music"):
         """Joins a voice channel."""
         destination = ctx.author.voice.channel
         if ctx.voice_state.voice:
-
             await ctx.voice_state.voice.move_to(destination)
-
             return
 
         ctx.voice_state.voice = await destination.connect()
@@ -322,6 +320,7 @@ class Music(commands.Cog, name="music"):
         if ctx.voice_client:
             if ctx.voice_client.channel != ctx.author.voice.channel:
                 raise commands.CommandError('Bot is already in a voice channel.')
+
 
 def setup(bot):
     bot.add_cog(Music(bot))

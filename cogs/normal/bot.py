@@ -1,19 +1,10 @@
-""""
-Copyright © Krypton 2021 - https://github.com/kkrypt0nn (https://krypt0n.co.uk)
-Description:
-This is a template to create your own discord bot in python.
-
-Version: 4.1
-"""
 import asyncio
-import json
-import os
-from random import random
 
-import sys
 import disnake
 from disnake.ext import commands
 from disnake.ext.commands import Context
+
+from helpers.config import get_config
 from iabots.script import Conversation, get_bot
 from helpers import checks
 
@@ -22,12 +13,7 @@ import openai
 
 openai.api_key = os.getenv('OPENIA_API_KEY')
 
-# Only if you want to use variables that are in the config.json file.
-if not os.path.isfile("config.json"):
-    sys.exit("'config.json' not found! Please add it and try again.")
-else:
-    with open("config.json") as file:
-        config = json.load(file)
+config = get_config()
 
 
 class Template(commands.Cog, name="template-normal"):
@@ -50,13 +36,16 @@ class Template(commands.Cog, name="template-normal"):
         """
         if engine:
             self.conversation.engine = engine
+
         activity = disnake.Game(name=f"{self.conversation.bot.name} {self.conversation.engine}")
         await context.bot.change_presence(activity=activity, status=disnake.Status.online)
+
         embed = disnake.Embed(
             title=f"🧠 New engine: {self.conversation.engine}",
             description=f"_{self.IABot.name}_ is powered now by **{self.conversation.engine}** AI Engine.",
             color=0x9C84EF
         )
+
         await context.send(f"🤖 bip, bip", embed=embed)
 
     @commands.command(
@@ -154,6 +143,7 @@ class Template(commands.Cog, name="template-normal"):
 
     @commands.command(
         name="doc",
+        alias=["doc,"],
         description="This is a testing command that does nothing.",
     )
     @checks.not_blacklisted()
@@ -171,6 +161,7 @@ class Template(commands.Cog, name="template-normal"):
         reaction = self.conversation.message_reaction(input_text)
         if reaction:
             await context.message.add_reaction(reaction)
+
 
 # And then we finally add the cog to the bot so that it can load, unload, reload and use it's content.
 def setup(bot):
