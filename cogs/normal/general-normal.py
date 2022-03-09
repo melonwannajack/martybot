@@ -41,7 +41,7 @@ class General(commands.Cog, name="general-normal"):
         :param context: The context in which the command has been executed.
         """
         embed = disnake.Embed(
-            description="Used [Krypton's](https://krypt0n.co.uk) template",
+            description="Anemonauts.eu",
             color=0x9C84EF
         )
         embed.set_author(
@@ -49,7 +49,7 @@ class General(commands.Cog, name="general-normal"):
         )
         embed.add_field(
             name="Owner:",
-            value="Krypton#7331",
+            value="anemonauts",
             inline=True
         )
         embed.add_field(

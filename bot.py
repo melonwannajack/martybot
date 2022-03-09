@@ -1,15 +1,6 @@
-""""
-Copyright © Krypton 2021 - https://github.com/kkrypt0nn (https://krypt0n.co.uk)
-Description:
-This is a template to create your own discord bot in python.
-
-Version: 4.1
-"""
-
 import json
 import os
 import platform
-import random
 import sys
 
 import disnake
@@ -17,7 +8,6 @@ from disnake import ApplicationCommandInteraction
 from disnake.ext import tasks, commands
 from disnake.ext.commands import Bot
 from disnake.ext.commands import Context
-
 import exceptions
 
 if not os.path.isfile("config.json"):
@@ -57,6 +47,7 @@ intents.presences = True
 """
 
 intents = disnake.Intents.default()
+intents.typing = False
 
 bot = Bot(command_prefix=config["prefix"], intents=intents)
 
@@ -66,12 +57,12 @@ async def on_ready() -> None:
     """
     The code in this even is executed when the bot is ready
     """
+    print("-------------------")
     print(f"Logged in as {bot.user.name}")
     print(f"disnake API version: {disnake.__version__}")
     print(f"Python version: {platform.python_version()}")
     print(f"Running on: {platform.system()} {platform.release()} ({os.name})")
     print("-------------------")
-    status_task.start()
 
 
 @tasks.loop(minutes=1.0)
@@ -79,9 +70,7 @@ async def status_task() -> None:
     """
     Setup the game status task of the bot
     """
-    statuses = ["with you!", "with Krypton!", "with humans!"]
-    await bot.change_presence(activity=disnake.Game(random.choice(statuses)))
-
+    await bot.change_presence(status=disnake.Status.online)
 
 # Removes the default help command of discord.py to be able to create our custom help command.
 bot.remove_command("help")
@@ -115,9 +104,21 @@ async def on_message(message: disnake.Message) -> None:
     The code in this event is executed every time someone sends a message, with or without the prefix
     :param message: The message that was sent.
     """
+    print(message.author.name + ":" + message.content)
+
     if message.author == bot.user or message.author.bot:
         return
-    await bot.process_commands(message)
+
+    if type(message.channel) == disnake.DMChannel:
+        print("DM")
+        if message.content[0] == config["prefix"]:
+            await bot.process_commands(message)
+        else:
+            message.content = '~doc ' + message.content
+            await bot.process_commands(message)
+    else:
+        print("Guild")
+        await bot.process_commands(message)
 
 
 @bot.event
@@ -172,8 +173,12 @@ async def on_command_completion(context: Context) -> None:
     full_command_name = context.command.qualified_name
     split = full_command_name.split(" ")
     executed_command = str(split[0])
-    print(
-        f"Executed {executed_command} command in {context.guild.name} (ID: {context.message.guild.id}) by {context.message.author} (ID: {context.message.author.id})")
+    if context.guild is None:
+        print(f"Executed {executed_command} command by {context.author} (ID: {context.author.id})")
+    else:
+        print(
+            f"Executed {executed_command} command in {context.guild.name} (ID: {context.message.guild.id}) "
+            f"by {context.message.author} (ID: {context.message.author.id})")
 
 
 @bot.event
@@ -189,7 +194,10 @@ async def on_command_error(context: Context, error) -> None:
         hours = hours % 24
         embed = disnake.Embed(
             title="Hey, please slow down!",
-            description=f"You can use this command again in {f'{round(hours)} hours' if round(hours) > 0 else ''} {f'{round(minutes)} minutes' if round(minutes) > 0 else ''} {f'{round(seconds)} seconds' if round(seconds) > 0 else ''}.",
+            description=f"You can use this command again in "
+                        f"{f'{round(hours)} hours' if round(hours) > 0 else ''} "
+                        f"{f'{round(minutes)} minutes' if round(minutes) > 0 else ''} "
+                        f"{f'{round(seconds)} seconds' if round(seconds) > 0 else ''}.",
             color=0xE02B2B
         )
         await context.send(embed=embed)

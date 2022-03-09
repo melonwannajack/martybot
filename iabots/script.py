@@ -1,26 +1,38 @@
 ## This scripts is written in python3, is composed by a simple main function that
 ## checks if a file exists in the local directory.
+from random import random
+
 import openai
 from openai import Completion
 openai.api_key = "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"
 
 
 class Bot:
-    def __init__(self, name: str, botonality: str):
+    def __init__(self, name: str, botonality: str, image_url: str):
         self.name = name
         self.short_term_memory = 1024
         self.botonality = botonality
+        self.image_url = image_url
 
 
 class Conversation:
-    def __init__(self, bot: Bot, user: str):
-        self.bot: Bot = bot
+    def __init__(self, bot: Bot, user: str, engine: str = 'davinci'):
+        self.bot = None
+        self.history = ''
+        self.set_bot(bot)
         self.user: str = user
-        self.history: str = bot.botonality + '\n'
+        self.engine = engine
+
+    def set_bot(self, bot: Bot):
+        self.bot = bot
+        self.history = bot.botonality + '\n'
+
+    def __str__(self):
+        return self.history
 
     def config(self):
         return {
-            "engine": "text-davinci-001",
+            "engine": self.engine,
             "temperature": 0.9,
             "max_tokens": 255,
             "top_p": 1.0,
@@ -50,49 +62,44 @@ class Conversation:
         self.history = prompt + bot_says + '\n'
         return bot_says
 
+    def message_reaction(self, user_input: str) -> str:
+        if user_input == 'hi':
+            return '🤔'
+
+# Get text from resources
+def get_bot(name: str) -> Bot:
+    bot_name = name
+    with open(f'iabots/resources/{bot_name}.json', 'r') as f:
+        text = f.read()
+
+    with open(f'iabots/resources/{bot_name}.image_url', 'r') as f:
+        image_url = f.read()
+
+    return Bot(bot_name, text, image_url)
+
 
 if __name__ == '__main__':
 
-    docbot = Bot("Doc", "This bot can answer questions about the documentation of the OpenAI API.")
-    jenny_bot = Bot("Jenny", "Jenny est une fille simpa et très technofile, elle adore developper. "
-                             "Elle est naif et très curieuse. "
-                             "Elle aime poser des questions sur la personne avec qui elle parle.")
+    user_name = input("What is your name? ")
+    bot_name = input("What is the name of the bot? ")
 
-    adri_bot = Bot("Adrian", "Adri est un Software Engineer poli et agréable. Il est content de son travail donc il "
-                           "refuse les offres d'emploi qu'il reçoit. \n"
-                           "Recruter:Bonjour Adrian,"
-                           "J'espère que vous allez bien !"
-                           "Je me permets de vous contacter car j'ai remarqué que vous"
-                           " aviez évolué en tant qu'ingénieur Data chez Planète Oui pendant 3 ans - "
-                           "et je me demandais si vous étiez ouvert à de nouveaux challenges humains et techniques ? \n"
-                           "Adrian: Bonjour Recruter, "
-                             "Je vous remercie de votre approche ainsi que de votre intérêt sur mon profil."
-                             "Votre offre m'a l'air intéressante. Cependant notre projet me tient encore à cœur donc "
-                             "je n'envisage pas de changer de mission. Je vous souhaite du bon courage pour votre recherche, et bienvenue dans mon réseau ;) "
-                             "Bonne journée à vous !")
+    try:
+        bot = get_bot(bot_name)
+        conversation = Conversation(bot, user_name)
+        opening_message = f"Salut { bot_name }, tu vas bien?"
+        answer = conversation.user_say(opening_message)
 
-    deus_bot = Bot("Eolo",
-                   "Eolo lee el futuro en los astros y los planetas. Entiende los misterios del pasado y del futuro. "
-                   "Es capaz de entender los problemas de la humanidad y de la tecnología. Siempre añade una frase "
-                   "con una metafora sobre la respuesta."
-                   )
+        conversate = True
+        while conversate:
+            user_input = input(user_name + ":")
+            answer = conversation.user_say(user_input)
+        print("Bye!")
 
-    conversation = Conversation(jenny_bot, "Jennifer")
-    answer = conversation.user_say("Salut Jenny, tu vas bien?")
-
-   #conversation = Conversation(deus_bot, "Eolo")
-   #answer = conversation.user_say("Gran Eolo, podras ayudarme a comprender mi futuro?")
-   #
-   #conversation = Conversation(adri_bot, "Recruter")
-   #answer = conversation.user_say("""Bonjour Adrian, Comment allez-vous ? Je suis Stéphanie, chargée de recrutement pour un grand groupe International spécialisé dans la Data. Votre profil nous intéresse vraiment et j'ai un poste à vous proposer en CDI à Lyon. Une occasion pour vous d'intégrer une entreprise où il fait bon vivre et travailler, avec de nombreux avantages et une excellente rémunération. Vous êtes en recherche active ou à l'écoute du marché? Si oui, pouvez vous me transmettre vos coordonnées afin que l'on échange sur le poste ? A très bientôt j'espère Adrian""")
-
-    print(answer)
-
-    conversate = True
-
-    while conversate:
-        user_input = input("Recruter:")
-        answer = conversation.user_say(user_input)
-        print(answer)
-
-    print("Bye!")
+    except FileNotFoundError:
+        print("The bot name is not valid")
+        exit()
+    except KeyboardInterrupt:
+        print("Bye!")
+    except Exception as e:
+        print(e)
+        exit()

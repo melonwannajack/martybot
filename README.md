@@ -1,4 +1,4 @@
-# Python Discord Bot Template
+# Marty Bot
 
 <p align="center">
   <a href="//discord.gg/mTBrXyWxAF"><img src="https://img.shields.io/discord/739934735387721768?logo=discord"></a>
@@ -10,7 +10,24 @@
   <a href="//github.com/kkrypt0nn/Python-Discord-Bot-Template/issues"><img src="https://img.shields.io/github/issues-raw/kkrypt0nn/Python-Discord-Bot-Template"></a>
 </p>
 
-This repository is a template that everyone can use for the start of their discord bot.
+### Dev and WIP hints
+
+```shell
+sudo apt install ca-certificates                                                                                                                                         IP 192.168.1.34 ⇣89.79 B/s ⇡0.1 KiB/s
+sudo update-ca-certificates --fresh
+export SSL_CERT_DIR=/etc/ssl/certs
+```
+
+
+### Description
+
+This repository contains Marty, the bot discord.
+
+
+
+
+
+---
 
 When I first started creating my discord bot it took me a while to get everything setup and working with cogs and more.
 I would've been happy if there were any template existing. However, there wasn't any existing template. That's why I

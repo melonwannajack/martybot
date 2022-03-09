@@ -1,10 +1,9 @@
 {
-  "prefix": "YOUR_BOT_PREFIX_HERE",
-  "token": "YOUR_BOT_TOKEN_HERE",
-  "permissions": "YOUR_BOT_PERMISSIONS_HERE",
-  "application_id": "YOUR_APPLICATION_ID_HERE",
+  "prefix": "~",
+  "token": "OTQ5NjYwNjU4ODY4MzA1OTYw.YiNmaA.t-tsNSprC-vXiTb_Hyim7s6vFNo",
+  "permissions": "8",
+  "application_id": "949660658868305960",
   "owners": [
-    123456789,
-    987654321
+    766269152507723806
   ]
 }

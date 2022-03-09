@@ -2,9 +2,9 @@ import asyncio
 import functools
 
 import disnake
-import youtube_dl
 from disnake.ext import commands
 
+import youtube_dl
 youtube_dl.utils.bug_reports_message = lambda: ''
 
 
