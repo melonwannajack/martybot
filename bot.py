@@ -2,13 +2,12 @@ import json
 import os
 import platform
 import sys
+import exceptions
 
 import disnake
 from disnake import ApplicationCommandInteraction
 from disnake.ext import tasks, commands
-from disnake.ext.commands import Bot
-from disnake.ext.commands import Context
-import exceptions
+from disnake.ext.commands import Bot, Context
 
 if not os.path.isfile("config.json"):
     sys.exit("'config.json' not found! Please add it and try again.")
@@ -94,7 +93,7 @@ if __name__ == "__main__":
     
     If you want to remove slash commands, which is not recommended due to the Message Intent being a privileged intent, you can remove the loading of slash commands below.
     """
-    load_commands("slash")
+    # load_commands("slash")
     load_commands("normal")
 
 

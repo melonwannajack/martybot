@@ -20,7 +20,7 @@ class Template(commands.Cog, name="template-normal"):
     def __init__(self, bot):
         self.bot = bot
         self.IABot = get_bot('Doc')
-        self.engine = 'curie'
+        self.engine = 'davinci'
         self.conversation = Conversation(self.IABot, 'Marty', engine=self.engine)
 
     @commands.command(
