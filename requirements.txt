@@ -1,2 +1,6 @@
 aiohttp
 disnake
+youtube_dl
+openai
+bs4
+httpx

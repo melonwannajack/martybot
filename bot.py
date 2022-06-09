@@ -8,6 +8,7 @@ import disnake
 from disnake import ApplicationCommandInteraction
 from disnake.ext import tasks, commands
 from disnake.ext.commands import Bot, Context
+from disnake import Status
 
 if not os.path.isfile("config.json"):
     sys.exit("'config.json' not found! Please add it and try again.")
@@ -62,14 +63,23 @@ async def on_ready() -> None:
     print(f"Python version: {platform.python_version()}")
     print(f"Running on: {platform.system()} {platform.release()} ({os.name})")
     print("-------------------")
+    await bot.change_presence(
+        activity=disnake.Activity(
+            type=disnake.ActivityType.watching,
+            name="Live happens",
+            assets={"large_text": "An IA powered bot for discord"}),
+        status=Status.online)
 
 
-@tasks.loop(minutes=1.0)
+@tasks.loop(seconds=1.0)
 async def status_task() -> None:
     """
     Setup the game status task of the bot
     """
-    await bot.change_presence(status=disnake.Status.online)
+    activity = bot.activity
+    print('passing by there')
+    activity.name = 'Oh my god'
+    await bot.change_presence(activity=activity, status=Status.online)
 
 # Removes the default help command of discord.py to be able to create our custom help command.
 bot.remove_command("help")
@@ -109,7 +119,7 @@ async def on_message(message: disnake.Message) -> None:
         return
 
     if type(message.channel) == disnake.DMChannel:
-        print("DM")
+
         if message.content[0] == config["prefix"]:
             await bot.process_commands(message)
         else:
