@@ -12,51 +12,11 @@ import openai
 import iabots.script
 from helpers import checks
 from helpers.config import get_config
+from iabots.script import BotConfig
 
 openai.api_key = os.getenv('OPENIA_API_KEY')
 
 config = get_config()
-
-engines_available_list = [
-    'text-davinci-002',
-    'text-davinci-001',
-    'text-curie-001',
-    'davinci',
-    'curie'
-]
-
-
-class BotConfig:
-    __instance = None
-    _name = 'Doc'
-    language = 'fr'
-    _engine = 'text-davinci-001'
-
-    def __init__(self):
-        if BotConfig.__instance is not None:
-            raise Exception("Utiliser la méthode get_instance() pour obtenir une instance de l'objet")
-
-    @staticmethod
-    def get_instance():
-        if BotConfig.__instance is None:
-            print("Création du service")
-            BotConfig.__instance = BotConfig()
-        return BotConfig.__instance
-
-    def engine(self, _engine: str = None) -> str:
-        if _engine:
-            if _engine in engines_available_list:
-                self._engine = _engine
-                return self._engine
-            logging.warning(f"bad engine input {_engine}. Available options are {engines_available_list}")
-        return self._engine
-
-    def name(self, _name: str = None) -> str:
-        print(f"Name is {self._name}")
-        if _name:
-            self._name = _name
-        return self._name
-
 
 class EngineSelector(disnake.ui.Select):
     def __init__(self):
@@ -120,6 +80,11 @@ class Marty(commands.Cog, name="template-normal"):
         self.bot = bot
         self.engine = 'davinci'
         self.voice_states = {}
+        self.bot_config = BotConfig().get_instance()
+        self.iabot = iabots.script.IABot.create(engine=self.bot_config.engine(),
+                                                name=self.bot_config.name(),
+                                                preferred_language='fr-FR')
+
     @commands.command(
         name="brain",
         description="This command shows the short-term of this conversation. Only owner.",
@@ -176,19 +141,19 @@ class Marty(commands.Cog, name="template-normal"):
         """
         await asyncio.sleep(0.5)
         context.voice_state = self.get_voice_state(context)
-        bot_config = BotConfig().get_instance()
 
-        iabot = iabots.script.IABot(engine=bot_config.engine(), name=bot_config.name())
-
+        iabot = iabots.script.IABot.get_instance()
         await self.ensure_voice(context)
         async with context.channel.typing():
-            await context.send('123')
-            client = disnake.Client()
-            source = disnake.FFmpegPCMAudio('/home/adrian/eureka/martybot/iabots/output.mp3')
-            _voice = VoiceClient(client, context.author.voice.channel)
-            _voice.play(
-                source, after=lambda e: print(f"Player error: {e}") if e else None
-            )
+            ia_response = iabot.listen_user(input_text, context.author.name)
+            await context.send(ia_response)
+
+            # client = disnake.Client()
+            # source = disnake.FFmpegPCMAudio('/home/adrian/eureka/martybot/iabots/output.mp3')
+            # _voice = VoiceClient(client, context.author.voice.channel)
+            # _voice.play(
+            #     source, after=lambda e: print(f"Player error: {e}") if e else None
+            # )
 
 
 # And then we finally add the cog to the bot so that it can load, unload, reload and use it's content.

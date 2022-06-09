@@ -1,5 +1,4 @@
-## This scripts is written in python3, is composed by a simple main function that
-## checks if a file exists in the local directory.
+import logging
 import uuid
 
 import openai
@@ -29,8 +28,50 @@ presentations = {
 }
 
 
+engines_available_list = [
+    'text-davinci-002',
+    'text-davinci-001',
+    'text-curie-001',
+    'davinci',
+    'curie'
+]
+
+
+class BotConfig:
+    __instance = None
+    _name = 'Doc'
+    language = 'fr'
+    _engine = 'text-davinci-001'
+
+    def __init__(self):
+        if BotConfig.__instance is not None:
+            raise Exception("Utiliser la méthode get_instance() pour obtenir une instance de l'objet")
+
+    @staticmethod
+    def get_instance():
+        if BotConfig.__instance is None:
+            print("Création du service")
+            BotConfig.__instance = BotConfig()
+        return BotConfig.__instance
+
+    def engine(self, _engine: str = None) -> str:
+        if _engine:
+            if _engine in engines_available_list:
+                self._engine = _engine
+                return self._engine
+            logging.warning(f"bad engine input {_engine}. Available options are {engines_available_list}")
+        return self._engine
+
+    def name(self, _name: str = None) -> str:
+        print(f"Name is {self._name}")
+        if _name:
+            self._name = _name
+        return self._name
+
 
 class IABot:
+    __instance = None
+
     def __init__(self, engine: str, name: str, preferred_language: str):
         self.__thumbprint = uuid.uuid4()
         self.engine = engine
@@ -39,6 +80,23 @@ class IABot:
         self.history = presentations[self.preferred_language]
         self.short_term_memory = 1024
         self.bot_voice = MySynth(self.preferred_language)
+
+    @staticmethod
+    def create(engine: str, name: str, preferred_language: str) -> "IABot":
+        if IABot.__instance is None:
+            IABot.__instance = IABot(engine, name, preferred_language)
+            return IABot.__instance
+
+        else:
+            print(f'An instance {IABot.__instance.name} | {IABot.__instance.engine} | {IABot.__instance.preferred_language}')
+            return IABot.__instance
+
+
+    @staticmethod
+    def get_instance() -> "IABot":
+        if IABot.__instance is None:
+            print("No instance ! please create one")
+        return IABot.__instance
 
     def presentation(self):
         print(f'-- IA Assistant == { self.name } / {self.preferred_language} --')
@@ -100,8 +158,7 @@ class IABot:
         with open("output.mp3", "wb") as out:
             # Write the response to the output file.
             out.write(response.audio_content)
-        playsound("/home/adrian/eureka/martybot/iabots/output.mp3")
-
+        playsound("output.mp3")
 
 
 if __name__ == '__main__':
@@ -110,9 +167,8 @@ if __name__ == '__main__':
     bot_name = 'Tango'
 
     try:
-        bot = IABot('text-davinci-002', bot_name, preferred_language='fr-FR')
+        bot = IABot.create('text-davinci-002', bot_name, preferred_language='fr-FR')
         bot.presentation()
-        # opening_message = f"Hey { bot_name }, how are you today? Tell me a funny joke!"
         opening_message = input(user_name + ': ')
         first_answer = bot.listen_user(opening_message, user_name)
         bot.listen(user_name)

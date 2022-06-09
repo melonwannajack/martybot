@@ -1,6 +1,9 @@
+bs4
+httpx
 aiohttp
 disnake
 youtube_dl
 openai
-bs4
-httpx
+playsound
+google-cloud-texttospeech
+pygobject
