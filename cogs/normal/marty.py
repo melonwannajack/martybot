@@ -6,7 +6,6 @@ import cogs.voice as voice
 import disnake
 from disnake.ext import commands
 from disnake.ext.commands import Context, BotBase
-from disnake import VoiceClient
 
 import openai
 import iabots.script
@@ -17,6 +16,7 @@ from iabots.script import BotConfig
 openai.api_key = os.getenv('OPENIA_API_KEY')
 
 config = get_config()
+
 
 class EngineSelector(disnake.ui.Select):
     def __init__(self):
@@ -31,25 +31,25 @@ class EngineSelector(disnake.ui.Select):
                 label="Da Vinci (1)",
                 value="text-davinci-001",
                 description="Precedent davinci GPT-3 version",
-                emoji='🥈'
+                emoji="🥈"
             ),
             disnake.SelectOption(
                 label="Curie",
                 value="text-curie-001",
                 description="Very capable, but faster and lower cost than Davinci.",
-                emoji='🥉'
+                emoji="🥉"
             ),
             disnake.SelectOption(
                 label="Code - Cushman",
                 value="code-cushman-001",
                 description="Almost as capable as Davinci Codex, but slightly faster.",
-                emoji='🤹'
+                emoji="🤹"
             ),
             disnake.SelectOption(
                 label="Davinci",
                 value="davinci",
                 description="A l'époque, il était le meilleur",
-                emoji='👴'
+                emoji="👴"
             ),
         ]
 
@@ -130,7 +130,7 @@ class Marty(commands.Cog, name="template-normal"):
 
     @commands.command(
         name="doc",
-        alias=["doc,"],
+        alias=["doc,", "d"],
         description="This is a testing command that does nothing.",
     )
     @checks.not_blacklisted()
@@ -138,6 +138,7 @@ class Marty(commands.Cog, name="template-normal"):
         """
         This is a testing command that does nothing.
         :param context: The context in which the command has been executed.
+        :param input_text: User message to answer
         """
         await asyncio.sleep(0.5)
         context.voice_state = self.get_voice_state(context)
@@ -147,13 +148,6 @@ class Marty(commands.Cog, name="template-normal"):
         async with context.channel.typing():
             ia_response = iabot.listen_user(input_text, context.author.name)
             await context.send(ia_response)
-
-            # client = disnake.Client()
-            # source = disnake.FFmpegPCMAudio('/home/adrian/eureka/martybot/iabots/output.mp3')
-            # _voice = VoiceClient(client, context.author.voice.channel)
-            # _voice.play(
-            #     source, after=lambda e: print(f"Player error: {e}") if e else None
-            # )
 
 
 # And then we finally add the cog to the bot so that it can load, unload, reload and use it's content.

@@ -120,7 +120,7 @@ class IABot:
     def prompt_answer(self, _answer):
         print(f"{self.name}: {_answer}")
 
-    def listen_user(self, _input: str, speaker_name='unknown') -> str:
+    def listen_user(self, _input: str, speaker_name='unknown', with_voice=False) -> str:
         prompt = self.history + \
              f"{speaker_name}:{_input}" + '\n' + self.name + ':'
         max_chars_to_send = min(self.short_term_memory, len(prompt))
@@ -130,7 +130,8 @@ class IABot:
 
         bot_says = completion.choices[0].text
         self.prompt_answer(bot_says)
-        self.says(bot_says)
+        if with_voice:
+            self.says(bot_says)
         self.history = prompt + bot_says + '\n'
 
         return bot_says
@@ -167,7 +168,7 @@ if __name__ == '__main__':
     bot_name = 'Tango'
 
     try:
-        bot = IABot.create('text-davinci-002', bot_name, preferred_language='fr-FR')
+        bot = IABot.create('text-davinci-001', bot_name, preferred_language='fr-FR')
         bot.presentation()
         opening_message = input(user_name + ': ')
         first_answer = bot.listen_user(opening_message, user_name)
