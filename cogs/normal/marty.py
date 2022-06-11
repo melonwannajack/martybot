@@ -78,7 +78,7 @@ class EngineSelector(disnake.ui.Select):
 class Marty(commands.Cog, name="template-normal"):
     def __init__(self, bot):
         self.bot = bot
-        self.engine = 'davinci'
+        # self.engine = 'text-davinci-002'
         self.voice_states = {}
         self.bot_config = BotConfig().get_instance()
         self.iabot = iabots.script.IABot.create(engine=self.bot_config.engine(),
@@ -144,10 +144,24 @@ class Marty(commands.Cog, name="template-normal"):
         context.voice_state = self.get_voice_state(context)
 
         iabot = iabots.script.IABot.get_instance()
-        await self.ensure_voice(context)
+#         await self.ensure_voice(context)
         async with context.channel.typing():
-            ia_response = iabot.listen_user(input_text, context.author.name)
-            await context.send(ia_response)
+            text_response, sound_response = iabot.listen_user(input_text, context.author.name, True)
+            await context.send(text_response)
+
+            if sound_response:
+                # transform bytes in AudioSource
+
+                audio_source = disnake.FFmpegAudio('/home/adrian/eureka/martybot/output.mp3', args={"format": 'mp3'})
+                voice_channel = context.author.voice.channel
+                if voice_channel:
+                    voice_state = self.get_voice_state(context)
+                    try:
+                        voice_state.voice = await voice_channel.connect()
+                    except Exception as e:
+                        print(e)
+                    voice_state.voice.play(disnake.FFmpegPCMAudio('/home/adrian/eureka/martybot/output.mp3'), after=lambda e: print('done', e))
+
 
 
 # And then we finally add the cog to the bot so that it can load, unload, reload and use it's content.

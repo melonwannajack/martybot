@@ -1,3 +1,4 @@
+from abc import ABC, abstractmethod
 import logging
 import uuid
 
@@ -9,6 +10,18 @@ from playsound import playsound
 
 openai.api_key = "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"
 
+
+class Creator(ABC):
+    @abstractmethod
+    def factory(self, *args, **kwargs):
+        pass
+
+    def operation(self, *args, **kwargs):
+        product = self.factory(*args, **kwargs)
+        result = f"Creator: The same creator's code has just worked with {product.operation()}"
+        return result
+
+
 ENGINE = {
     'text-davinci-002',
     'text-davinci-001',
@@ -18,13 +31,21 @@ ENGINE = {
 }
 
 presentations = {
-    'en-US': 'Tango is a very clever IA, working for the best in order to help humans become more intelligent. '
-             'He answers in a very polite and warm manner.\n\n',
-    'fr-FR': 'Tango est une IA très créative, qui travail pour aider les humains à devenir plus intélligents. Reponds'
-             'de manière polie et chalureuse',
-    'es-ES': 'Tango es una IA muy creativa. Trabaja para ayudar a los humanos a ser mas inteligentes. '
-             'Reponde de manera educada y calurosa'
-
+    'en-US': '-- Bot Description --\n'
+             '-- language: en-US --\n'
+             'Tango is a very clever IA, working for the best in order to help humans become more intelligent. '
+             'He answers in a very polite and warm manner.\n'
+             '--- Conversation ---\n\n',
+    'fr-FR': '-- Description du bot --\n'
+             '-- language: fr-FR --\n'
+             'Tango est une IA très créative, qui travail pour aider les humains à devenir plus intélligents. '
+             'Reponds de manière polie et chalureuse\n'
+             '--- Conversation ---\n',
+    'es-ES': '-- Descripción del bot --\n'
+             '-- language: es-ES --\n\n'
+             'Tango es una IA muy creativa. Trabaja para ayudar a los humanos a ser mas inteligentes. '
+             'Reponde de manera educada y calurosa\n'
+             '--- Conversación ---\n\n',
 }
 
 
@@ -39,9 +60,10 @@ engines_available_list = [
 
 class BotConfig:
     __instance = None
+    __instances = {}
     _name = 'Doc'
-    language = 'fr'
-    _engine = 'text-davinci-001'
+    _lang = 'fr'
+    _engine = 'text-davinci-002'
 
     def __init__(self):
         if BotConfig.__instance is not None:
@@ -50,7 +72,7 @@ class BotConfig:
     @staticmethod
     def get_instance():
         if BotConfig.__instance is None:
-            print("Création du service")
+            logging.info("Création du service")
             BotConfig.__instance = BotConfig()
         return BotConfig.__instance
 
@@ -67,6 +89,33 @@ class BotConfig:
         if _name:
             self._name = _name
         return self._name
+
+
+class Identity:
+    def __init__(self, name: str, lang: str):
+        self.thumbprint = uuid.uuid4()
+        self.name = name
+        self.lang = lang
+
+    def __str__(self):
+        return f"{self.name} - {self.lang} - {self.thumbprint}"
+
+
+def config(self):
+    return {
+        "engine": self.engine,
+        "temperature": 0.9,
+        "max_tokens": 255,
+        "top_p": 1.0,
+        "n": 1,
+        "frequency_penalty": 0.5,
+        "presence_penalty": 0.0,
+    }
+
+
+class TangoIABot:
+    __identity: Identity
+    __config = None
 
 
 class IABot:
@@ -88,20 +137,19 @@ class IABot:
             return IABot.__instance
 
         else:
-            print(f'An instance {IABot.__instance.name} | {IABot.__instance.engine} | {IABot.__instance.preferred_language}')
+            logging.info(f'An instance {IABot.__instance.name} | {IABot.__instance.engine} | {IABot.__instance.preferred_language}')
             return IABot.__instance
-
 
     @staticmethod
     def get_instance() -> "IABot":
         if IABot.__instance is None:
-            print("No instance ! please create one")
+            logging.warning("No instance ! please create one")
         return IABot.__instance
 
-    def presentation(self):
-        print(f'-- IA Assistant == { self.name } / {self.preferred_language} --')
-        print(f'-- based on { self.engine } --')
-        print(f'-- more about: { self.history} ')
+    def introduce_me(self):
+        logging.info(f'-- IA Assistant == { self.name } / {self.preferred_language} --')
+        logging.info(f'-- based on { self.engine } --')
+        logging.info(f'-- more about: { self.history} ')
 
     def config(self):
         return {
@@ -120,7 +168,7 @@ class IABot:
     def prompt_answer(self, _answer):
         print(f"{self.name}: {_answer}")
 
-    def listen_user(self, _input: str, speaker_name='unknown', with_voice=False) -> str:
+    def listen_user(self, _input: str, speaker_name='unknown', with_voice=False) -> (str, object):
         prompt = self.history + \
              f"{speaker_name}:{_input}" + '\n' + self.name + ':'
         max_chars_to_send = min(self.short_term_memory, len(prompt))
@@ -130,11 +178,12 @@ class IABot:
 
         bot_says = completion.choices[0].text
         self.prompt_answer(bot_says)
+        audio = None
         if with_voice:
-            self.says(bot_says)
+            audio = self.says(bot_says)
         self.history = prompt + bot_says + '\n'
 
-        return bot_says
+        return bot_says, audio
 
     def update_history(self, more_text: str):
         _aux = self.history + more_text + '̀\n'
@@ -149,17 +198,18 @@ class IABot:
             if _user_input == 'bye':
                 break
             _answer = self.listen_user(_user_input, _user_name)
-            self.update_history(_answer)
+            self.update_history(_answer[0])
 
         print(self.history)
 
-    def says(self, _input: str):
+    def says(self, _input: str) -> bytes:
         response = self.bot_voice.synth(_input)
         # The response's audio_content is binary.
         with open("output.mp3", "wb") as out:
             # Write the response to the output file.
             out.write(response.audio_content)
         playsound("output.mp3")
+        return response.audio_content
 
 
 if __name__ == '__main__':
@@ -168,8 +218,10 @@ if __name__ == '__main__':
     bot_name = 'Tango'
 
     try:
-        bot = IABot.create('text-davinci-001', bot_name, preferred_language='fr-FR')
-        bot.presentation()
+        bot = IABot.create('text-davinci-002', bot_name, preferred_language='fr-FR')
+
+        bot.introduce_me()
+
         opening_message = input(user_name + ': ')
         first_answer = bot.listen_user(opening_message, user_name)
         bot.listen(user_name)

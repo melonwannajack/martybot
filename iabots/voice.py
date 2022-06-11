@@ -4,7 +4,7 @@ from playsound import playsound
 
 def get_voice(language_code: str, gender: SsmlVoiceGender):
     return {"language_code": language_code,
-            "name": f"{language_code}-WaveNet-B",
+            "name": f"{language_code}-WaveNet-C",
             "ssml_gender": gender}
 
 
