@@ -217,7 +217,7 @@ if __name__ == '__main__':
     bot_name = 'Tango'
 
     try:
-        bot = IABot.create('text-davinci-002', bot_name, preferred_language='fr-FR')
+        bot = IABot.create('text-davinci-002', bot_name, preferred_language='es-ES')
 
         bot.introduce_me()
 

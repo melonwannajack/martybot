@@ -83,7 +83,7 @@ class Marty(commands.Cog, name="template-normal"):
         self.bot_config = BotConfig().get_instance()
         self.iabot = iabots.script.IABot.create(engine=self.bot_config.engine(),
                                                 name=self.bot_config.name(),
-                                                preferred_language='fr-FR')
+                                                preferred_language='es-ES')
 
     @commands.command(
         name="brain",
