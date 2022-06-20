@@ -6,7 +6,6 @@ import openai
 from openai import Completion
 
 from iabots.voice import MySynth
-from playsound import playsound
 
 openai.api_key = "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"
 
@@ -208,7 +207,7 @@ class IABot:
         with open("output.mp3", "wb") as out:
             # Write the response to the output file.
             out.write(response.audio_content)
-        playsound("output.mp3")
+        # playsound("output.mp3")
         return response.audio_content
 
 
