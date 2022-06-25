@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 import platform
 import sys
@@ -57,12 +58,12 @@ async def on_ready() -> None:
     """
     The code in this even is executed when the bot is ready
     """
-    print("-------------------")
-    print(f"Logged in as {bot.user.name}")
-    print(f"disnake API version: {disnake.__version__}")
-    print(f"Python version: {platform.python_version()}")
-    print(f"Running on: {platform.system()} {platform.release()} ({os.name})")
-    print("-------------------")
+    logging.info("-------------------")
+    logging.info(f"Logged in as {bot.user.name}")
+    logging.info(f"disnake API version: {disnake.__version__}")
+    logging.info(f"Python version: {platform.python_version()}")
+    logging.info(f"Running on: {platform.system()} {platform.release()} ({os.name})")
+    logging.info("-------------------")
     await bot.change_presence(
         activity=disnake.Activity(
             type=disnake.ActivityType.watching,
@@ -77,7 +78,6 @@ async def status_task() -> None:
     Setup the game status task of the bot
     """
     activity = bot.activity
-    print('passing by there')
     activity.name = 'Oh my god'
     await bot.change_presence(activity=activity, status=Status.online)
 
@@ -91,10 +91,10 @@ def load_commands(command_type: str) -> None:
             extension = file[:-3]
             try:
                 bot.load_extension(f"cogs.{command_type}.{extension}")
-                print(f"Loaded extension '{extension}'")
+                logging.info(f"Loaded extension '{extension}'")
             except Exception as e:
                 exception = f"{type(e).__name__}: {e}"
-                print(f"Failed to load extension {extension}\n{exception}")
+                logging.info(f"Failed to load extension {extension}\n{exception}")
 
 
 if __name__ == "__main__":
@@ -113,20 +113,19 @@ async def on_message(message: disnake.Message) -> None:
     The code in this event is executed every time someone sends a message, with or without the prefix
     :param message: The message that was sent.
     """
-    print(message.author.name + ":" + message.content)
+    # print(message.author.name + ":" + message.content)
 
     if message.author == bot.user or message.author.bot:
+        # avoid monolog
         return
 
     if type(message.channel) == disnake.DMChannel:
-
         if message.content[0] == config["prefix"]:
             await bot.process_commands(message)
         else:
-            message.content = '~doc ' + message.content
+            message.content = '~tango ' + message.content
             await bot.process_commands(message)
     else:
-        print("Guild")
         await bot.process_commands(message)
 
 

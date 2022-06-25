@@ -1,4 +1,3 @@
-from abc import ABC, abstractmethod
 import logging
 import uuid
 
@@ -8,18 +7,6 @@ from openai import Completion
 from iabots.voice import MySynth
 
 openai.api_key = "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"
-
-
-class Creator(ABC):
-    @abstractmethod
-    def factory(self, *args, **kwargs):
-        pass
-
-    def operation(self, *args, **kwargs):
-        product = self.factory(*args, **kwargs)
-        result = f"Creator: The same creator's code has just worked with {product.operation()}"
-        return result
-
 
 ENGINE = {
     'text-davinci-002',
@@ -47,7 +34,6 @@ presentations = {
              '--- Conversación ---\n\n',
 }
 
-
 engines_available_list = [
     'text-davinci-002',
     'text-davinci-001',
@@ -61,8 +47,8 @@ class BotConfig:
     __instance = None
     __instances = {}
     _name = 'Doc'
-    _lang = 'fr'
-    _engine = 'text-davinci-002'
+    _lang = 'fr-FR'
+    _engine = 'davinci:ft-personal-2022-06-22-13-10-18'
 
     def __init__(self):
         if BotConfig.__instance is not None:
@@ -89,32 +75,10 @@ class BotConfig:
             self._name = _name
         return self._name
 
-
-class Identity:
-    def __init__(self, name: str, lang: str):
-        self.thumbprint = uuid.uuid4()
-        self.name = name
-        self.lang = lang
-
-    def __str__(self):
-        return f"{self.name} - {self.lang} - {self.thumbprint}"
-
-
-def config(self):
-    return {
-        "engine": self.engine,
-        "temperature": 0.9,
-        "max_tokens": 255,
-        "top_p": 1.0,
-        "n": 1,
-        "frequency_penalty": 0.5,
-        "presence_penalty": 0.0,
-    }
-
-
-class TangoIABot:
-    __identity: Identity
-    __config = None
+    def lang(self, _lang: str = None) -> str:
+        if _lang:
+            self._lang = _lang
+        return self._lang
 
 
 class IABot:
@@ -167,7 +131,7 @@ class IABot:
     def prompt_answer(self, _answer):
         print(f"{self.name}: {_answer}")
 
-    def listen_user(self, _input: str, speaker_name='unknown', with_voice=False) -> (str, object):
+    def answer_to(self, _input: str, speaker_name='unknown', with_voice=False) -> (str, object):
         prompt = self.history + \
              f"{speaker_name}:{_input}" + '\n' + self.name + ':'
         max_chars_to_send = min(self.short_term_memory, len(prompt))
@@ -177,6 +141,7 @@ class IABot:
 
         bot_says = completion.choices[0].text
         self.prompt_answer(bot_says)
+
         audio = None
         if with_voice:
             audio = self.says(bot_says)
@@ -196,7 +161,7 @@ class IABot:
             _user_input = input(_user_name + ": ")
             if _user_input == 'bye':
                 break
-            _answer = self.listen_user(_user_input, _user_name)
+            _answer = self.answer_to(_user_input, _user_name)
             self.update_history(_answer[0])
 
         print(self.history)
@@ -222,7 +187,7 @@ if __name__ == '__main__':
         bot.introduce_me()
 
         opening_message = input(user_name + ': ')
-        first_answer = bot.listen_user(opening_message, user_name)
+        first_answer = bot.answer_to(opening_message, user_name)
         bot.listen(user_name)
 
         print("End conversation")
