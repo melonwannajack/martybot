@@ -2,9 +2,8 @@ import logging
 import uuid
 
 import openai
-from openai import Completion
-
 from iabots.voice import MySynth
+from openai import Completion
 
 openai.api_key = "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"
 
@@ -46,9 +45,9 @@ engines_available_list = [
 class BotConfig:
     __instance = None
     __instances = {}
-    _name = 'Doc'
+    _name = 'Tango'
     _lang = 'fr-FR'
-    _engine = 'davinci:ft-personal-2022-06-22-13-10-18'
+    _engine = 'curie'
 
     def __init__(self):
         if BotConfig.__instance is not None:
@@ -100,7 +99,8 @@ class IABot:
             return IABot.__instance
 
         else:
-            logging.info(f'An instance {IABot.__instance.name} | {IABot.__instance.engine} | {IABot.__instance.preferred_language}')
+            logging.info(
+                f'An instance {IABot.__instance.name} | {IABot.__instance.engine} | {IABot.__instance.preferred_language}')
             return IABot.__instance
 
     @staticmethod
@@ -110,9 +110,9 @@ class IABot:
         return IABot.__instance
 
     def introduce_me(self):
-        logging.info(f'-- IA Assistant == { self.name } / {self.preferred_language} --')
-        logging.info(f'-- based on { self.engine } --')
-        logging.info(f'-- more about: { self.history} ')
+        logging.info(f'-- IA Assistant == {self.name} / {self.preferred_language} --')
+        logging.info(f'-- based on {self.engine} --')
+        logging.info(f'-- more about: {self.history} ')
 
     def config(self):
         return {
@@ -133,7 +133,7 @@ class IABot:
 
     def answer_to(self, _input: str, speaker_name='unknown', with_voice=False) -> (str, object):
         prompt = self.history + \
-             f"{speaker_name}:{_input}" + '\n' + self.name + ':'
+                 f"{speaker_name}:{_input}" + '\n' + self.name + ':'
         max_chars_to_send = min(self.short_term_memory, len(prompt))
         prompt = prompt[-1 * max_chars_to_send:]
         input_dict = {'prompt': prompt, **self.config(), "stop": [f"\n{speaker_name}:"]}
@@ -152,7 +152,7 @@ class IABot:
     def update_history(self, more_text: str):
         _aux = self.history + more_text + '̀\n'
         max_to_send = min(1000, len(_aux))
-        self.history = _aux[-1*max_to_send:]
+        self.history = _aux[-1 * max_to_send:]
         self.history = self.history.replace('`', '')
 
     def listen(self, _user_name):
@@ -169,7 +169,7 @@ class IABot:
     def says(self, _input: str) -> bytes:
         response = self.bot_voice.synth(_input)
         # The response's audio_content is binary.
-        with open("output.mp3", "wb") as out:
+        with open("/tmp/output.mp3", "wb") as out:
             # Write the response to the output file.
             out.write(response.audio_content)
         # playsound("output.mp3")

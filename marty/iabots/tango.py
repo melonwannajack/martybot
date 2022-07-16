@@ -1,9 +1,10 @@
+import os
+
 import openai
 from openai import Completion
 
 
 class Tango:
-
     """ This class handle interactions with GPT3.
     It can:
         - Create a bot entity with parameters given by user.
@@ -13,7 +14,7 @@ class Tango:
 
     def __init__(self):
         if Tango.__instance is not None:
-                raise Exception("Utiliser la méthode get_instance() pour obtenir une instance de l'objet")
+            raise Exception("Utiliser la méthode get_instance() pour obtenir une instance de l'objet")
         pass
 
     @staticmethod
@@ -62,7 +63,7 @@ class TangoBot:
 
     @staticmethod
     def _get_token():
-        return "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"
+        return os.getenv('OPENAI_API_KEY')
 
     def token(self) -> str:
         if not self._token:
@@ -83,10 +84,9 @@ CONTEXT: Following messages are an extract from a chatbot conversation between T
 CONVERSATION:\n"""
 
     def _prompt_talk(self, _talk, next_speaker) -> str:
-        print(f'{ self.context() } {Talk._line_separation.join(_talk.dialog)}\n{{"{next_speaker}": "')
-        print('-'*60)
-        return f'{ self.context() } {Talk._line_separation.join(_talk.dialog)}\n{{"{next_speaker}": "'
-
+        print(f'{self.context()} {Talk._line_separation.join(_talk.dialog)}\n{{"{next_speaker}": "')
+        print('-' * 60)
+        return f'{self.context()} {Talk._line_separation.join(_talk.dialog)}\n{{"{next_speaker}": "'
 
     @staticmethod
     def _choose_completion(completion: Completion) -> str:
@@ -116,28 +116,13 @@ if __name__ == '__main__':
 
     bot1 = TangoBot()
 
-    bots_response = bot1.answer(speaker='Adrian',  says='Hey buddy')
-    print(f'Bots answer is : \n{"-"*60}\n{bots_response}\n{"-"*60}')
+    bots_response = bot1.answer(speaker='Adrian', says='Hey buddy')
+    print(f'Bots answer is : \n{"-" * 60}\n{bots_response}\n{"-" * 60}')
 
     talk = bot1._get_talk_with('Adrian')
     bot1._prompt_talk(talk, talk.speaker)
 
     while True:
         new_sentence = input()
-        bots_response = bot1.answer(speaker=talk.speaker,  says=new_sentence)
-        print(f'Bots answer is : \n{"-"*60}\n{bots_response}\n{"-"*60}')
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        bots_response = bot1.answer(speaker=talk.speaker, says=new_sentence)
+        print(f'Bots answer is : \n{"-" * 60}\n{bots_response}\n{"-" * 60}')

@@ -1,0 +1,12 @@
+version: '3.3'
+services:
+  test:
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+    environment:
+      - GOOGLE_APPLICATION_CREDENTIALS=/cred/martybot.json
+      - OPENAI_API_KEY=$OPENAI_API_KEY
+    volumes:
+      - /home/adrian/googleKeys/martybot.json:/cred/martybot.json
+    network_mode: "bridge"

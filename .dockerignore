@@ -2,3 +2,5 @@ Dockerfile
 venv
 .idea
 .github
+
+docker-compose.yml

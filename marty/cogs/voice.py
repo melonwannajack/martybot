@@ -1,14 +1,15 @@
 import asyncio
 import itertools
 import random
+from typing import MutableSequence
 
 import disnake
-from async_timeout import timeout
-from disnake.ext import commands
 import httpx
+from async_timeout import timeout
 from bs4 import BeautifulSoup
+from disnake.ext import commands
 
-import cogs.ybdl as ytdl
+import marty.cogs.ybdl as ytdl
 
 
 class VoiceError(Exception):
@@ -38,9 +39,8 @@ class Song:
                  .add_field(name='Likes', value=self.source.likes, inline=True)
                  .add_field(name='Views / Likes', value=round(self.source.likes / self.source.views, 5), inline=True)
 
-
                  .set_image(url=self.source.thumbnail)
-                 #.set_author(name=self.requester.name, icon_url=self.requester.avatar.url))
+                 # .set_author(name=self.requester.name, icon_url=self.requester.avatar.url))
                  .set_footer(text=f'Requested by {self.requester.name}',
                              icon_url=self.requester.avatar.url)
                  )
@@ -48,6 +48,8 @@ class Song:
 
 
 class SongQueue(asyncio.Queue):
+    _queue: MutableSequence = None
+
     def __getitem__(self, item):
         if isinstance(item, slice):
             return list(itertools.islice(self._queue, item.start, item.stop, item.step))
@@ -125,7 +127,7 @@ class VoiceState:
             self.next.clear()
             self.now = None
 
-            if self.loop == False:
+            if not self.loop:
                 # If autoplay is turned on wait 3 seconds for a new song.
                 # If no song is found find a new one,
                 # else if autoplay is turned off try to get the
@@ -139,7 +141,8 @@ class VoiceState:
                             self.current = await self.songs.get()
                     except asyncio.TimeoutError:
                         # Spoof user agent to show whole page.
-                        headers = {'User-Agent' : 'Mozilla/5.0 (compatible; Bingbot/2.0; +http://www.bing.com/bingbot.htm)'}
+                        headers = {
+                            'User-Agent': 'Mozilla/5.0 (compatible; Bingbot/2.0; +http://www.bing.com/bingbot.htm)'}
                         song_url = self.current.source.url
                         # Get the page
                         async with httpx.AsyncClient() as client:
@@ -200,8 +203,8 @@ class VoiceState:
                 self.voice.play(self.current.source, after=self.play_next_song)
                 await self.current.source.channel.send(embed=self.current.create_embed())
 
-            #If the song is looped
-            elif self.loop == True:
+            # If the song is looped
+            elif self.loop:
                 self.song_history.insert(0, self.current)
                 self.now = disnake.FFmpegPCMAudio(self.current.source.stream_url, **ytdl.YTDLSource.FFMPEG_OPTIONS)
                 self.voice.play(self.now, after=self.play_next_song)

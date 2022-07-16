@@ -3,8 +3,8 @@ import math
 import disnake
 from disnake.ext import commands
 
-import cogs.ybdl as ytdl
-import cogs.voice as voice
+import marty.cogs.voice as voice
+import marty.cogs.ybdl as ytdl
 
 
 class Music(commands.Cog, name="music"):
@@ -34,7 +34,7 @@ class Music(commands.Cog, name="music"):
         return True
 
     async def cog_before_invoke(self, ctx: commands.Context):
-        #Set voice state for every command
+        # Set voice state for every command
         ctx.voice_state = self.get_voice_state(ctx)
 
     async def cog_command_error(self, ctx: commands.Context, error: commands.CommandError):
@@ -56,7 +56,6 @@ class Music(commands.Cog, name="music"):
             return
 
         ctx.voice_state.voice = await destination.connect()
-
 
     @commands.command(name='summon')
     @commands.has_permissions(manage_guild=True)
@@ -138,7 +137,6 @@ class Music(commands.Cog, name="music"):
         if ctx.voice_state.is_playing:
             ctx.voice_state.voice.stop()
             await ctx.message.add_reaction('⏹')
-
 
     @commands.command(name='skip', aliases=['s'])
     async def _skip(self, ctx: commands.Context):
@@ -245,7 +243,7 @@ class Music(commands.Cog, name="music"):
         # Inverse boolean value to loop and unloop.
         ctx.voice_state.loop = not ctx.voice_state.loop
         await ctx.message.add_reaction('✅')
-        await ctx.send('Looping a song is now turned ' + ('on' if ctx.voice_state.loop else 'off') )
+        await ctx.send('Looping a song is now turned ' + ('on' if ctx.voice_state.loop else 'off'))
 
     @commands.command(name='autoplay')
     async def _autoplay(self, ctx: commands.Context):
@@ -259,7 +257,7 @@ class Music(commands.Cog, name="music"):
         # Inverse boolean value to loop and unloop.
         ctx.voice_state.autoplay = not ctx.voice_state.autoplay
         await ctx.message.add_reaction('✅')
-        await ctx.send('Autoplay after end of queue is now ' + ('on' if ctx.voice_state.autoplay else 'off') )
+        await ctx.send('Autoplay after end of queue is now ' + ('on' if ctx.voice_state.autoplay else 'off'))
 
     @commands.command(name='play', aliases=['p'])
     async def _play(self, ctx: commands.Context, *, search: str):

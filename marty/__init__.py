@@ -1,5 +1,58 @@
+#!python
+import logging
+import os
+import platform
+
 import disnake
+from disnake import ApplicationCommandInteraction, Status
+from disnake.ext import tasks, commands
 from disnake.ext.commands import Bot, Context
+
+import marty.exceptions as exceptions
+from marty.helpers.config import get_config
+
+config = get_config()
+
+intents = disnake.Intents.default()
+intents.typing = False
+intents.message_content = True
+
+bot = Bot(command_prefix=config['prefix'], intents=intents)
+
+
+def load_commands() -> None:
+    bot.load_extension(f"marty.cogs.normal.music")
+    bot.load_extension(f"marty.cogs.normal.tangobot")
+
+
+@bot.event
+async def on_ready() -> None:
+    """
+    The code in this even is executed when the bot is ready
+    """
+    logging.info(f"Logged in as {bot.user.name}")
+    logging.info(f"disnake API version: {disnake.__version__}")
+    logging.info(f"Python version: {platform.python_version()}")
+    logging.info(f"Running on: {platform.system()} {platform.release()} ({os.name})")
+
+    await bot.change_presence(
+        activity=disnake.Activity(
+            type=disnake.ActivityType.watching,
+            name="Live happens",
+            assets={"large_text": "An IA powered bot for discord"}),
+        status=Status.online)
+
+
+@tasks.loop(seconds=1.0)
+async def status_task() -> None:
+    """
+    Setup the game status task of the bot
+    """
+    activity = bot.activity
+    activity.name = 'Oh my god'
+    await bot.change_presence(activity=activity, status=Status.online)
+
+
 
 @bot.event
 async def on_message(message: disnake.Message) -> None:
@@ -120,7 +173,3 @@ async def on_command_error(context: Context, error) -> None:
         )
         await context.send(embed=embed)
     raise error
-
-
-# Run the bot with the token
-bot.run(config["token"])

@@ -1,0 +1,25 @@
+[tool.poetry]
+name = "martybot"
+version = "0.1.0"
+description = "A virtual IA assistant"
+authors = ["melonwannajack <atd.toledano@gmail.com>"]
+
+[tool.poetry.dependencies]
+aiohttp = "^3.8.1"
+bs4 = "^0.0.1"
+disnake = "2.5.1"
+ffmpeg = "^1.4"
+google-cloud-storage = "^2.4.0"
+google-cloud-texttospeech = "^2.11.1"
+httpx = "^0.23.0"
+openai = "^0.20.0"
+playsound = "^1.3.0"
+PyNaCl = "^1.5.0"
+python = "^3.9"
+youtube_dl = "^2021.12.17"
+
+[tool.poetry.dev-dependencies]
+
+[build-system]
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"

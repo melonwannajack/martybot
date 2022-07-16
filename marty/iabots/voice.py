@@ -1,6 +1,8 @@
-from google.cloud.texttospeech_v1beta1 import TextToSpeechClient, VoiceSelectionParams, SsmlVoiceGender, AudioConfig, AudioEncoding, SynthesisInput
-from playsound import playsound
 from time import sleep
+
+from google.cloud.texttospeech_v1beta1 import TextToSpeechClient, VoiceSelectionParams, SsmlVoiceGender, AudioConfig, \
+    AudioEncoding, SynthesisInput
+from playsound import playsound
 
 
 def get_voice(language_code: str, gender: SsmlVoiceGender):
@@ -39,7 +41,6 @@ class MySynth:
 
 
 if __name__ == '__main__':
-
     # Instantiates a client
 
     # Set the text input to be synthesized
@@ -53,4 +54,4 @@ if __name__ == '__main__':
         out.write(response.audio_content)
         print('Audio content written to file "output.mp3"')
     sleep(1.5)
-    playsound("/home/adrian/eureka/martybot/iabots/output.mp3")
+    playsound("/tmp/output.mp3")

@@ -1,17 +1,17 @@
 import asyncio
+import logging
 import os
-import cogs.voice as voice
 
 import disnake
+import openai
 from disnake.ext import commands
 from disnake.ext.commands import Context, BotBase
 from disnake.ui import View
 
-import openai
-
-from helpers import checks
-from helpers.config import get_config
-from iabots.customAi import BotConfig, IABot
+import marty.cogs.voice as voice
+from marty.helpers import checks
+from marty.helpers.config import get_config
+from marty.iabots.customAi import BotConfig, IABot
 
 openai.api_key = os.getenv('OPENAI_API_KEY')
 
@@ -119,6 +119,18 @@ class LanguageSelector(disnake.ui.Select):
         await interaction.message.add_reaction('👍')
 
 
+async def ensure_voice(context: Context):
+    if context.voice_client is None:
+        if context.author.voice:
+            logging.info('Connecting to channel')
+            await context.author.voice.channel.connect()
+        else:
+            await context.send("You are not connected to a voice channel.")
+            raise commands.CommandError("Author not connected to a voice channel.")
+    elif context.voice_client.is_playing():
+        context.voice_client.stop()
+
+
 class TangoBot(commands.Cog, name="tango"):
     def __init__(self, bot):
         self.bot = bot
@@ -157,27 +169,17 @@ class TangoBot(commands.Cog, name="tango"):
         view.add_item(item=EngineSelector())
         await context.send("Please make your choice", view=view)
 
-    async def ensure_voice(self, ctx: Context):
-        if ctx.voice_client is None:
-            if ctx.author.voice:
-                await ctx.author.voice.channel.connect()
-            else:
-                await ctx.send("You are not connected to a voice channel.")
-                raise commands.CommandError("Author not connected to a voice channel.")
-        elif ctx.voice_client.is_playing():
-            ctx.voice_client.stop()
-
     @commands.command(name='_join', invoke_without_subcommand=True)
-    async def __join(self, ctx: commands.Context):
+    async def __join(self, context: Context):
         """Joins a voice channel."""
-        destination = ctx.author.voice.channel
-        if ctx.voice_state.voice:
-            await ctx.voice_state.voice.move_to(destination)
+        destination = context.author.voice.channel
+        if context.voice_state.voice:
+            await context.voice_state.voice.move_to(destination)
             return
 
-        ctx.voice_state.voice = await destination.connect()
+        context.voice_state.voice = await destination.connect()
 
-    def get_voice_state(self, ctx: commands.Context):
+    def get_voice_state(self, ctx: commands.Context) -> voice.VoiceState:
         """Returns or creates voice.VoiceState for the guild defined in the passed ctx"""
         state = self.voice_states.get(ctx.guild.id)
         if not state or not state.exists:
@@ -212,12 +214,12 @@ class TangoBot(commands.Cog, name="tango"):
                         voice_state.voice = await voice_channel.connect()
                     except Exception as e:
                         print(e)
+                    print(voice_state)
                     voice_state.voice.play(
-                        disnake.FFmpegPCMAudio('/home/adrian/eureka/martybot/output.mp3'),
+                        disnake.FFmpegPCMAudio('/tmp/output.mp3'),
                         after=lambda _e: print('done', _e))
 
             await context.send(text_response)
-
 
 
 # And then we finally add the cog to the bot so that it can load, unload, reload and use it's content.
