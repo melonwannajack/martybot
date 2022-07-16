@@ -1,11 +1,13 @@
 import logging
+import os
 import uuid
 
 import openai
-from iabots.voice import MySynth
 from openai import Completion
 
-openai.api_key = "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"
+from marty.iabots.voice import MySynth
+
+openai.api_key = os.getenv('OPENAI_API_KEY')
 
 ENGINE = {
     'text-davinci-002',

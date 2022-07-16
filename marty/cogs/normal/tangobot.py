@@ -1,51 +1,52 @@
 import asyncio
-import logging
 import os
 
-import disnake
 import openai
+from disnake import FFmpegPCMAudio, SelectOption, MessageInteraction, Embed
 from disnake.ext import commands
 from disnake.ext.commands import Context, BotBase
-from disnake.ui import View
+from disnake.ui import View, Select
 
 import marty.cogs.voice as voice
 from marty.helpers import checks
 from marty.helpers.config import get_config
+from marty.helpers.melogger import get_logger
 from marty.iabots.customAi import BotConfig, IABot
 
 openai.api_key = os.getenv('OPENAI_API_KEY')
 
 config = get_config()
+logger = get_logger('tangobot')
 
 
-class EngineSelector(disnake.ui.Select):
+class EngineSelector(Select):
     def __init__(self):
         options = [
-            disnake.SelectOption(
+            SelectOption(
                 label="Da Vinci (2)",
                 value="text-davinci-002",
                 description="Most capable GPT-3 model.",
                 emoji='🥇'
             ),
-            disnake.SelectOption(
+            SelectOption(
                 label="Da Vinci (1)",
                 value="text-davinci-001",
                 description="Precedent davinci GPT-3 version",
                 emoji="🥈"
             ),
-            disnake.SelectOption(
+            SelectOption(
                 label="Curie",
                 value="text-curie-001",
                 description="Very capable, but faster and lower cost than Davinci.",
                 emoji="🥉"
             ),
-            disnake.SelectOption(
+            SelectOption(
                 label="Code - Cushman",
                 value="code-cushman-001",
                 description="Almost as capable as Davinci Codex, but slightly faster.",
                 emoji="🤹"
             ),
-            disnake.SelectOption(
+            SelectOption(
                 label="Davinci",
                 value="davinci",
                 description="A l'époque, il était le meilleur",
@@ -61,9 +62,9 @@ class EngineSelector(disnake.ui.Select):
         )
         self.db = BotConfig.get_instance()
 
-    async def callback(self, interaction: disnake.MessageInteraction):
+    async def callback(self, interaction: MessageInteraction):
         user_choice = self.values[0]
-        result_embed = disnake.Embed(color=0x9C84EF)
+        result_embed = Embed(color=0x9C84EF)
         result_embed.set_author(name=interaction.author.display_name, icon_url=interaction.author.avatar.url)
         result_embed.description = f"** Using: **  {user_choice}."
 
@@ -75,22 +76,22 @@ class EngineSelector(disnake.ui.Select):
         await interaction.message.add_reaction('👍')
 
 
-class LanguageSelector(disnake.ui.Select):
+class LanguageSelector(Select):
     def __init__(self):
         options = [
-            disnake.SelectOption(
+            SelectOption(
                 label="Francais",
                 value="fr-FR",
                 description="Francais",
                 emoji='🇫🇷'
             ),
-            disnake.SelectOption(
+            SelectOption(
                 label="Español",
                 value="es-ES",
                 description="Precedent davinci GPT-3 version",
                 emoji="🇪🇸"
             ),
-            disnake.SelectOption(
+            SelectOption(
                 label="English",
                 value="en-US",
                 description="English",
@@ -106,9 +107,9 @@ class LanguageSelector(disnake.ui.Select):
         )
         self.db = BotConfig.get_instance()
 
-    async def callback(self, interaction: disnake.MessageInteraction):
+    async def callback(self, interaction: MessageInteraction):
         user_choice = self.values[0]
-        result_embed = disnake.Embed(color=0x9C84EF)
+        result_embed = Embed(color=0x9C84EF)
         result_embed.set_author(name=interaction.author.display_name, icon_url=interaction.author.avatar.url)
         result_embed.description = f"** Using: **  {user_choice}."
 
@@ -122,7 +123,7 @@ class LanguageSelector(disnake.ui.Select):
 async def ensure_voice(context: Context):
     if context.voice_client is None:
         if context.author.voice:
-            logging.info('Connecting to channel')
+            logger.info('Connecting to channel')
             await context.author.voice.channel.connect()
         else:
             await context.send("You are not connected to a voice channel.")
@@ -199,6 +200,7 @@ class TangoBot(commands.Cog, name="tango"):
         :param context: The context in which the command has been executed.
         :param input_text: User message to answer
         """
+        logger.debug(f'User input: {input_text}')
         await asyncio.sleep(0.5)
         context.voice_state = self.get_voice_state(context)
 
@@ -216,7 +218,7 @@ class TangoBot(commands.Cog, name="tango"):
                         print(e)
                     print(voice_state)
                     voice_state.voice.play(
-                        disnake.FFmpegPCMAudio('/tmp/output.mp3'),
+                        FFmpegPCMAudio('/tmp/output.mp3'),
                         after=lambda _e: print('done', _e))
 
             await context.send(text_response)

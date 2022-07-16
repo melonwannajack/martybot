@@ -1,3 +1,0 @@
-#!/usr/bin/env bash
-PYTHONPATH=$PWD
-python marty/bot.py

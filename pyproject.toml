@@ -1,8 +1,11 @@
 [tool.poetry]
-name = "martybot"
+name = "marty"
 version = "0.1.0"
 description = "A virtual IA assistant"
 authors = ["melonwannajack <atd.toledano@gmail.com>"]
+
+[tool.poetry.scripts]
+main = "marty:main"
 
 [tool.poetry.dependencies]
 aiohttp = "^3.8.1"

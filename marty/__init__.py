@@ -9,7 +9,9 @@ from disnake.ext.commands import Bot, Context, errors, CommandOnCooldown, Missin
 
 import marty.exceptions as exceptions
 from marty.helpers.config import get_config
+from marty.helpers.melogger import get_logger
 
+logger = get_logger(__name__)
 config = get_config()
 
 intents = Intents.default()
@@ -20,7 +22,10 @@ bot = Bot(command_prefix=config['prefix'], intents=intents)
 
 
 def load_commands() -> None:
+    logger.debug('load music extension')
     bot.load_extension(f"marty.cogs.normal.music")
+
+    logger.debug('load ia extension')
     bot.load_extension(f"marty.cogs.normal.tangobot")
 
 
@@ -169,3 +174,9 @@ async def on_command_error(context: Context, error) -> None:
         )
         await context.send(embed=embed)
     raise error
+
+
+def main():
+    logger.info('start bot')
+    load_commands()
+    bot.run(os.getenv('DISCORD_TOKEN'))

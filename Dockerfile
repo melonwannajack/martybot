@@ -1,14 +1,14 @@
-FROM python:3.9
+FROM python:3.9-slim as builder
 
-RUN apt update
-RUN apt install ffmpeg -y
-# RUN pip install --upgrade pip
+RUN apt update && apt install ffmpeg -y
 
-COPY requirements.txt requirements.txt
-RUN pip install -r requirements.txt
+WORKDIR /app
+RUN pip install poetry
+RUN poetry config virtualenvs.in-project true
 
-WORKDIR app
-COPY . .
+COPY pyproject.toml poetry.lock /app/
+COPY . /app
+RUN poetry install --no-ansi
+ENV PYTHONPATH=/app/martybot
 
-ENV LOG_LEVEL=debug
-ENTRYPOINT ["python", "bot.py"]
+ENTRYPOINT ["poetry", "run", "main"]
