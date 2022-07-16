@@ -6,9 +6,9 @@ services:
       dockerfile: ./Dockerfile
     environment:
       - LOG_LEVEL=DEBUG
-      - GOOGLE_APPLICATION_CREDENTIALS=/cred/martybot.json
+      - GOOGLE_APPLICATION_CREDENTIALS=/cred.json
       - DISCORD_TOKEN=$DISCORD_TOKEN
       - OPENAI_API_KEY=$OPENAI_API_KEY
     volumes:
-      - ~/googleKeys/martybot.json:/cred/martybot.json
+      - ~/googleKeys/martybot.json:/cred.json
     network_mode: "bridge"
