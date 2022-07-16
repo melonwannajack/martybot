@@ -3,17 +3,16 @@ import logging
 import os
 import platform
 
-import disnake
-from disnake import ApplicationCommandInteraction, Status
-from disnake.ext import tasks, commands
-from disnake.ext.commands import Bot, Context
+from disnake import ApplicationCommandInteraction, Status, Intents, Activity, ActivityType, Message, DMChannel, Embed
+from disnake.ext import tasks
+from disnake.ext.commands import Bot, Context, errors, CommandOnCooldown, MissingPermissions, MissingRequiredArgument
 
 import marty.exceptions as exceptions
 from marty.helpers.config import get_config
 
 config = get_config()
 
-intents = disnake.Intents.default()
+intents = Intents.default()
 intents.typing = False
 intents.message_content = True
 
@@ -31,13 +30,12 @@ async def on_ready() -> None:
     The code in this even is executed when the bot is ready
     """
     logging.info(f"Logged in as {bot.user.name}")
-    logging.info(f"disnake API version: {disnake.__version__}")
     logging.info(f"Python version: {platform.python_version()}")
     logging.info(f"Running on: {platform.system()} {platform.release()} ({os.name})")
 
     await bot.change_presence(
-        activity=disnake.Activity(
-            type=disnake.ActivityType.watching,
+        activity=Activity(
+            type=ActivityType.watching,
             name="Live happens",
             assets={"large_text": "An IA powered bot for discord"}),
         status=Status.online)
@@ -53,20 +51,18 @@ async def status_task() -> None:
     await bot.change_presence(activity=activity, status=Status.online)
 
 
-
 @bot.event
-async def on_message(message: disnake.Message) -> None:
+async def on_message(message: Message) -> None:
     """
     The code in this event is executed every time someone sends a message, with or without the prefix
     :param message: The message that was sent.
     """
-    # print(message.author.name + ":" + message.content)
 
     if message.author == bot.user or message.author.bot:
         # avoid monolog
         return
 
-    if type(message.channel) == disnake.DMChannel:
+    if type(message.channel) == DMChannel:
         if message.content[0] == config["prefix"]:
             await bot.process_commands(message)
         else:
@@ -100,15 +96,15 @@ async def on_slash_command_error(interaction: ApplicationCommandInteraction, err
         
         'hidden=True' will make so that only the user who execute the command can see the message
         """
-        embed = disnake.Embed(
+        embed = Embed(
             title="Error!",
             description="You are blacklisted from using the bot.",
             color=0xE02B2B
         )
         print("A blacklisted user tried to execute a command.")
         return await interaction.send(embed=embed, ephemeral=True)
-    elif isinstance(error, commands.errors.MissingPermissions):
-        embed = disnake.Embed(
+    elif isinstance(error, errors.MissingPermissions):
+        embed = Embed(
             title="Error!",
             description="You are missing the permission(s) `" + ", ".join(
                 error.missing_permissions) + "` to execute this command!",
@@ -143,11 +139,11 @@ async def on_command_error(context: Context, error) -> None:
     :param context: The normal command that failed executing.
     :param error: The error that has been faced.
     """
-    if isinstance(error, commands.CommandOnCooldown):
+    if isinstance(error, CommandOnCooldown):
         minutes, seconds = divmod(error.retry_after, 60)
         hours, minutes = divmod(minutes, 60)
         hours = hours % 24
-        embed = disnake.Embed(
+        embed = Embed(
             title="Hey, please slow down!",
             description=f"You can use this command again in "
                         f"{f'{round(hours)} hours' if round(hours) > 0 else ''} "
@@ -156,16 +152,16 @@ async def on_command_error(context: Context, error) -> None:
             color=0xE02B2B
         )
         await context.send(embed=embed)
-    elif isinstance(error, commands.MissingPermissions):
-        embed = disnake.Embed(
+    elif isinstance(error, MissingPermissions):
+        embed = Embed(
             title="Error!",
             description="You are missing the permission(s) `" + ", ".join(
                 error.missing_permissions) + "` to execute this command!",
             color=0xE02B2B
         )
         await context.send(embed=embed)
-    elif isinstance(error, commands.MissingRequiredArgument):
-        embed = disnake.Embed(
+    elif isinstance(error, MissingRequiredArgument):
+        embed = Embed(
             title="Error!",
             description=str(error).capitalize(),
             # We need to capitalize because the command arguments have no capital letter in the code.
