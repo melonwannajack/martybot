@@ -1,42 +1,40 @@
-import asyncio
+from asyncio import BaseEventLoop, get_event_loop, TimeoutError
 import functools
 
-import disnake
 import youtube_dl
-from disnake.ext import commands
+from disnake import PCMVolumeTransformer, FFmpegPCMAudio, Embed
+from disnake.ext.commands import Context, Bot
+
+from marty.exceptions import YTDLError
 
 youtube_dl.utils.bug_reports_message = lambda: ''
 
+YTDL_OPTIONS = {
+    'format': 'bestaudio/best',
+    'extractaudio': True,
+    'audioformat': 'mp3',
+    'outtmpl': '%(extractor)s-%(id)s-%(title)s.%(ext)s',
+    'restrictfilenames': True,
+    'noplaylist': True,
+    'nocheckcertificate': True,
+    'ignoreerrors': False,
+    'logtostderr': False,
+    'quiet': True,
+    'no_warnings': True,
+    'default_search': 'ytsearch',
+    'source_address': '0.0.0.0',
+}
 
-class YTDLError(Exception):
-    pass
+FFMPEG_OPTIONS = {
+    'before_options': '-reconnect 1 -reconnect_streamed 1 -reconnect_delay_max 5',
+    'options': '-vn',
+}
 
 
-class YTDLSource(disnake.PCMVolumeTransformer):
-    YTDL_OPTIONS = {
-        'format': 'bestaudio/best',
-        'extractaudio': True,
-        'audioformat': 'mp3',
-        'outtmpl': '%(extractor)s-%(id)s-%(title)s.%(ext)s',
-        'restrictfilenames': True,
-        'noplaylist': True,
-        'nocheckcertificate': True,
-        'ignoreerrors': False,
-        'logtostderr': False,
-        'quiet': True,
-        'no_warnings': True,
-        'default_search': 'ytsearch',
-        'source_address': '0.0.0.0',
-    }
-
-    FFMPEG_OPTIONS = {
-        'before_options': '-reconnect 1 -reconnect_streamed 1 -reconnect_delay_max 5',
-        'options': '-vn',
-    }
-
+class YTDLSource(PCMVolumeTransformer):
     ytdl = youtube_dl.YoutubeDL(YTDL_OPTIONS)
 
-    def __init__(self, ctx: commands.Context, source: disnake.FFmpegPCMAudio, *, data: dict, volume: float = 0.5):
+    def __init__(self, ctx: Context, source: FFmpegPCMAudio, *, data: dict, volume: float = 0.5):
         super().__init__(source, volume)
 
         self.requester = ctx.author
@@ -62,8 +60,8 @@ class YTDLSource(disnake.PCMVolumeTransformer):
         return '**{0.title}** by **{0.uploader}**'.format(self)
 
     @classmethod
-    async def create_source(cls, ctx: commands.Context, search: str, *, loop: asyncio.BaseEventLoop = None):
-        loop = loop or asyncio.get_event_loop()
+    async def create_source(cls, ctx: Context, search: str, *, loop: BaseEventLoop = None):
+        loop = loop or get_event_loop()
 
         partial = functools.partial(cls.ytdl.extract_info, search, download=False, process=False)
         data = await loop.run_in_executor(None, partial)
@@ -100,13 +98,13 @@ class YTDLSource(disnake.PCMVolumeTransformer):
                 except IndexError:
                     raise YTDLError('Couldn\'t retrieve any matches for `{}`'.format(webpage_url))
 
-        return cls(ctx, disnake.FFmpegPCMAudio(info['url'], **cls.FFMPEG_OPTIONS), data=info)
+        return cls(ctx, FFmpegPCMAudio(info['url'], **FFMPEG_OPTIONS), data=info)
 
     @classmethod
-    async def search_source(cls, bot: commands.Bot, ctx: commands.Context, search: str, *,
-                            loop: asyncio.BaseEventLoop = None):
+    async def search_source(cls, bot: Bot, ctx: Context, search: str, *,
+                            loop: BaseEventLoop = None):
         channel = ctx.channel
-        loop = loop or asyncio.get_event_loop()
+        loop = loop or get_event_loop()
 
         cls.search_query = '%s%s:%s' % ('ytsearch', 10, ''.join(search))
 
@@ -135,7 +133,7 @@ class YTDLSource(disnake.PCMVolumeTransformer):
         lst.append('\n**Type a number to make a choice, Type `cancel` to exit**')
         cls.search["description"] = "\n".join(lst)
 
-        em = disnake.Embed.from_dict(cls.search)
+        em = Embed.from_dict(cls.search)
         await ctx.send(embed=em, delete_after=45.0)
 
         try:
@@ -144,7 +142,7 @@ class YTDLSource(disnake.PCMVolumeTransformer):
                                        msg: msg.content.isdigit() and msg.channel == channel or msg.content.lower() == 'cancel',
                                    timeout=45.0)
 
-        except asyncio.TimeoutError:
+        except TimeoutError:
             return 'timeout'
 
         else:
@@ -158,7 +156,7 @@ class YTDLSource(disnake.PCMVolumeTransformer):
                             VUrl = 'https://www.youtube.com/watch?v=%s' % (VId)
                             partial = functools.partial(cls.ytdl.extract_info, VUrl, download=False)
                             data = await loop.run_in_executor(None, partial)
-                    _return = cls(ctx, disnake.FFmpegPCMAudio(data['url'], **cls.FFMPEG_OPTIONS), data=data)
+                    _return = cls(ctx, FFmpegPCMAudio(data['url'], **FFMPEG_OPTIONS), data=data)
                 else:
                     return 'sel_invalid'
             elif m.content == 'cancel':

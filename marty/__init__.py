@@ -23,10 +23,10 @@ bot = Bot(command_prefix=config['prefix'], intents=intents)
 
 def load_commands() -> None:
     logger.debug('load music extension')
-    bot.load_extension(f"marty.cogs.normal.music")
+    bot.load_extension(f"marty.cogs.music")
 
     logger.debug('load ia extension')
-    bot.load_extension(f"marty.cogs.normal.tangobot")
+    bot.load_extension(f"marty.cogs.tangobot")
 
 
 @bot.event

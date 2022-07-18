@@ -7,19 +7,19 @@ import disnake
 import httpx
 from async_timeout import timeout
 from bs4 import BeautifulSoup
-from disnake.ext import commands
+from disnake.ext.commands import Context, Bot, CommandError
+from disnake import FFmpegPCMAudio
+from marty.cogs.ybdl import YTDLSource, FFMPEG_OPTIONS
+from marty.exceptions import VoiceError, YTDLError
+from marty.helpers.melogger import get_logger
 
-import marty.cogs.ybdl as ytdl
-
-
-class VoiceError(Exception):
-    pass
+logger = get_logger('voice')
 
 
 class Song:
     __slots__ = ('source', 'requester')
 
-    def __init__(self, source: ytdl.YTDLSource):
+    def __init__(self, source: YTDLSource):
         self.source = source
         self.requester = source.requester
 
@@ -73,7 +73,7 @@ class SongQueue(asyncio.Queue):
 
 
 class VoiceState:
-    def __init__(self, bot: commands.Bot, ctx: commands.Context):
+    def __init__(self, bot: Bot, ctx: Context):
         self.bot = bot
         self._ctx = ctx
 
@@ -129,7 +129,7 @@ class VoiceState:
 
             if not self.loop:
                 # If autoplay is turned on wait 3 seconds for a new song.
-                # If no song is found find a new one,
+                # If no song is found, find a new one,
                 # else if autoplay is turned off try to get the
                 # next song within 3 minutes.
                 # If no song will be added to the queue in time,
@@ -178,8 +178,8 @@ class VoiceState:
 
                         async with ctx.typing():
                             try:
-                                source = await ytdl.YTDLSource.create_source(ctx, next_song, loop=self.bot.loop)
-                            except ytdl.YTDLError as e:
+                                source = await YTDLSource.create_source(ctx, next_song, loop=self.bot.loop)
+                            except YTDLError as e:
                                 await ctx.send('An error occurred while processing this request: {}'.format(str(e)))
                                 self.bot.loop.create_task(self.stop())
                                 self.exists = False
@@ -206,7 +206,7 @@ class VoiceState:
             # If the song is looped
             elif self.loop:
                 self.song_history.insert(0, self.current)
-                self.now = disnake.FFmpegPCMAudio(self.current.source.stream_url, **ytdl.YTDLSource.FFMPEG_OPTIONS)
+                self.now = FFmpegPCMAudio(self.current.source.stream_url, **FFMPEG_OPTIONS)
                 self.voice.play(self.now, after=self.play_next_song)
 
             await self.next.wait()
@@ -229,3 +229,15 @@ class VoiceState:
         if self.voice:
             await self.voice.disconnect()
             self.voice = None
+
+
+async def ensure_voice(context: Context):
+    if context.voice_client is None:
+        if context.author.voice:
+            logger.info('Connecting to channel')
+            await context.author.voice.channel.connect()
+        else:
+            await context.send("You are not connected to a voice channel.")
+            raise CommandError("Author not connected to a voice channel.")
+    elif context.voice_client.is_playing():
+        context.voice_client.stop()
