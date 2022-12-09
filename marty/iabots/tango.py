@@ -52,7 +52,7 @@ class TangoBot:
     @staticmethod
     def basic_config():
         return {
-            "engine": "davinci",
+            "engine": "text-davinci-003",
             "temperature": 0.9,
             "max_tokens": 255,
             "top_p": 1.0,

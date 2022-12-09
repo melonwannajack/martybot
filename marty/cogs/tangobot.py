@@ -64,7 +64,7 @@ class TangoBot(commands.Cog, name="tango"):
             self.voice_states[ctx.guild.id] = state
         return state
 
-    @commands.command(name="tango", alias=["t"], description="Talks with tango.")
+    @commands.command(name="t", alias=["t"], description="Talks with tango.")
     @checks.not_blacklisted()
     async def tango(self, context: Context, *, input_text: str) -> None:
         """

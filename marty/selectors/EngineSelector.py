@@ -12,9 +12,9 @@ class EngineSelector(Select):
         options = [
             SelectOption(
                 label="Da Vinci (2)",
-                value="text-davinci-002",
+                value="text-davinci-003",
                 description="Most capable GPT-3 model.",
-                emoji='🥇'
+                emoji='🥇🥇🥇'
             ),
             SelectOption(
                 label="Da Vinci (1)",

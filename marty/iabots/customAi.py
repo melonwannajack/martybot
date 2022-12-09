@@ -10,7 +10,7 @@ from marty.iabots.voice import MySynth
 openai.api_key = os.getenv('OPENAI_API_KEY')
 
 ENGINE = {
-    'text-davinci-002',
+    'text-davinci-003',
     'text-davinci-001',
     'text-curie-001',
     'davinci',
@@ -36,6 +36,7 @@ presentations = {
 }
 
 engines_available_list = [
+    'text-davinci-003',
     'text-davinci-002',
     'text-davinci-001',
     'text-curie-001',
@@ -48,8 +49,8 @@ class BotConfig:
     __instance = None
     __instances = {}
     _name = 'Tango'
-    _lang = 'fr-FR'
-    _engine = 'curie'
+    _lang = 'es-ES'
+    _engine = 'text-davinci-003'
 
     def __init__(self):
         if BotConfig.__instance is not None:

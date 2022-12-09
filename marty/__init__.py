@@ -71,7 +71,7 @@ async def on_message(message: Message) -> None:
         if message.content[0] == config["prefix"]:
             await bot.process_commands(message)
         else:
-            message.content = '~tango ' + message.content
+            message.content = '*tango ' + message.content
             await bot.process_commands(message)
     else:
         await bot.process_commands(message)
